@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SprintTalk 14 — Inglés Intensivo Oral</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
+      --accent: #22c55e; --accent2: #38bdf8; --warn: #f59e0b; --err: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
+    .app { max-width: 780px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 12px 16px; border-radius: 14px; margin-bottom: 14px;
+    }
+    .pill { background: #0f172a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+    .path { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .node {
+      background: var(--card); border: 2px solid #334155; border-radius: 14px; padding: 12px;
+      cursor: pointer; text-align: left; color: var(--ink);
+    }
+    .node.active { border-color: var(--accent2); }
+    .node.done { border-color: var(--accent); }
+    .node small { color: var(--muted); display: block; margin-top: 4px; }
+    .stage { background: var(--card); border-radius: 16px; padding: 20px; }
+    .progress { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .progress > div { height: 100%; background: var(--accent); transition: width .25s; }
+    .prompt-en { font-size: 24px; font-weight: 800; margin: 8px 0; }
+    .prompt-es { color: var(--muted); margin-bottom: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    button {
+      border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      background: #334155; color: var(--ink);
+    }
+    button.primary { background: var(--accent); color: #052e16; }
+    button.info { background: var(--accent2); color: #082f49; }
+    .bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip { background: #0f172a; border: 1px solid #475569; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+    .answer-box {
+      min-height: 52px; background: #0f172a; border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+    }
+    .feedback { padding: 12px; border-radius: 12px; margin-top: 12px; font-weight: 600; display: none; }
+    .feedback.ok { display: block; background: rgba(34,197,94,.18); border: 1px solid var(--accent); }
+    .feedback.bad { display: block; background: rgba(239,68,68,.18); border: 1px solid var(--err); }
+    .mic-out { font-size: 14px; color: var(--accent2); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div><strong>SprintTalk 14</strong> · Modo Intensivo</div>
+      <div class="pill" id="xpPill">XP: 0</div>
+      <div class="pill" id="streakPill">Racha: 1d</div>
+      <div class="pill" id="livesPill">Vidas: 5</div>
+      <div class="pill" id="duePill">Repaso SRS: 0</div>
+    </div>
+
+    <div class="path" id="path"></div>
+
+    <div class="stage">
+      <div class="progress"><div id="progBar" style="width:0%"></div></div>
+      <div id="lessonMeta" style="color:var(--muted);font-size:13px;"></div>
+      <div class="prompt-en" id="targetEn"></div>
+      <div class="prompt-es" id="hintEs"></div>
+
+      <div class="row">
+        <button class="info" id="playNormal">Escuchar (1.0x)</button>
+        <button id="playSlow">Shadowing lento (0.78x)</button>
+        <button id="micBtn">Hablar (Micrófono)</button>
+        <button id="clearBtn">Limpiar</button>
+      </div>
+      <div class="mic-out" id="micStatus">Listo para shadowing o armado de bloques.</div>
+
+      <div class="answer-box" id="answerBox"></div>
+      <div class="bank" id="bank"></div>
+
+      <div class="row">
+        <button class="primary" id="checkBtn">Comprobar</button>
+        <button id="selfPassBtn">Lo dije fluido en voz alta (+15 XP)</button>
+        <button id="nextBtn" style="display:none;">Siguiente</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <script>
+    const LESSONS = [
+      { id: "d1", day: "Día 1", title: "Motores: Want / Need", items: [
+        { en: "I need to check this right now", es: "Necesito revisar esto ahora mismo", chunks: ["I need to", "check this", "right now", "yesterday"] },
+        { en: "I want to keep it simple", es: "Quiero mantenerlo simple", chunks: ["I want to", "keep it", "simple", "tomorrow"] }
+      ]},
+      { id: "d2", day: "Día 2", title: "Motores: Have / Go", items: [
+        { en: "I am going to start today", es: "Voy a empezar hoy", chunks: ["I am going to", "start today", "already", "finished"] },
+        { en: "I have to leave in five minutes", es: "Tengo que irme en cinco minutos", chunks: ["I have to", "leave in", "five minutes", "never"] }
+      ]},
+      { id: "d3", day: "Día 3", title: "Motores: Make / Get / Can", items: [
+        { en: "Can you give me a quick example", es: "¿Me puedes dar un ejemplo rápido?", chunks: ["Can you", "give me", "a quick example", "last week"] },
+        { en: "I can get that done today", es: "Puedo lograr que eso quede hoy", chunks: ["I can", "get that done", "today", "maybe"] }
+      ]},
+      { id: "d4", day: "Día 4", title: "Combo: Motor + Tiempo", items: [
+        { en: "I already did the warm up", es: "Ya hice el calentamiento", chunks: ["I already", "did the", "warm up", "will do"] }
+      ]},
+      { id: "d5", day: "Día 5", title: "Puentes: Actually / I mean", items: [
+        { en: "Actually what I mean is this", es: "En realidad lo que quiero decir es esto", chunks: ["Actually", "what I mean", "is this", "wait"] }
+      ]},
+      { id: "d6", day: "Día 6", title: "Conectores: Because / So", items: [
+        { en: "I am practicing daily so I speak faster", es: "Practico a diario para hablar más rápido", chunks: ["I am practicing daily", "so I speak faster", "because", "although"] }
+      ]},
+      { id: "d7", day: "Día 7", title: "Encadenar 3 ideas", items: [
+        { en: "Let me see I missed that part", es: "A ver, me perdí esa parte", chunks: ["Let me see", "I missed", "that part", "anyway"] }
+      ]},
+      { id: "d8", day: "Día 8", title: "Pedir aclaración", items: [
+        { en: "Could you say that a bit slower", es: "¿Podrías decir eso un poco más lento?", chunks: ["Could you", "say that", "a bit slower", "louder"] }
+      ]},
+      { id: "d9", day: "Día 9", title: "Confirmar comprensión", items: [
+        { en: "Does that make sense to you", es: "¿Eso tiene sentido para ti?", chunks: ["Does that", "make sense", "to you", "at all"] }
+      ]},
+      { id: "d10", day: "Día 10", title: "Reacción rápida", items: [
+        { en: "That sounds good let us do it", es: "Suena bien, hagámoslo", chunks: ["That sounds good", "let us do it", "no way", "later"] }
+      ]},
+      { id: "d11", day: "Día 11", title: "Narrar el día", items: [
+        { en: "Today I trained and practiced speaking", es: "Hoy entrené y practiqué hablar", chunks: ["Today", "I trained", "and practiced speaking", "yesterday"] }
+      ]},
+      { id: "d12", day: "Día 12", title: "Explicar un problema", items: [
+        { en: "It stopped working a minute ago", es: "Dejó de funcionar hace un minuto", chunks: ["It stopped working", "a minute ago", "next year", "always"] }
+      ]},
+      { id: "d13", day: "Día 13", title: "Opinión sin pausa", items: [
+        { en: "In my view speed comes first", es: "A mi parecer, la velocidad va primero", chunks: ["In my view", "speed comes first", "never mind", "maybe"] }
+      ]},
+      { id: "d14", day: "Día 14", title: "Boss Sprint 2 min", items: [
+        { en: "I understand the point so let us move on", es: "Entiendo el punto, así que avancemos", chunks: ["I understand the point", "so let us move on", "go back", "stop"] }
+      ]}
+    ];
+
+    const STORAGE_KEY = "sprinttalk14_state_v1";
+    const defaultState = {
+      xp: 0, streak: 1, lives: 5, lessonIdx: 0, itemIdx: 0, done: {},
+      srs: {} // itemKey -> { intervalDays, dueTs, lapses }
+    };
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    let selected = [];
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const itemKey = (l, i) => `${LESSONS[l].id}_${i}`;
+
+    function speak(text, rate = 1.0) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function updateSrs(key, ok) {
+      const cur = state.srs[key] || { intervalDays: 1, lapses: 0 };
+      const nextDays = ok ? Math.min(14, Math.round(cur.intervalDays * 2 + 1)) : 1;
+      state.srs[key] = {
+        intervalDays: nextDays,
+        lapses: ok ? cur.lapses : cur.lapses + 1,
+        dueTs: Date.now() + nextDays * 86400000
+      };
+    }
+
+    function dueCount() {
+      const now = Date.now();
+      return Object.values(state.srs).filter(v => v.dueTs <= now).length;
+    }
+
+    function renderPath() {
+      const el = document.getElementById("path");
+      el.innerHTML = "";
+      LESSONS.forEach((l, idx) => {
+        const b = document.createElement("button");
+        b.className = "node" + (idx === state.lessonIdx ? " active" : "") + (state.done[l.id] ? " done" : "");
+        b.innerHTML = `<strong>${l.day}</strong><small>${l.title}</small>`;
+        b.onclick = () => { state.lessonIdx = idx; state.itemIdx = 0; selected = []; render(); };
+        el.appendChild(b);
+      });
+    }
+
+    function render() {
+      renderPath();
+      const lesson = LESSONS[state.lessonIdx];
+      const item = lesson.items[state.itemIdx % lesson.items.length];
+      document.getElementById("xpPill").textContent = `XP: ${state.xp}`;
+      document.getElementById("streakPill").textContent = `Racha: ${state.streak}d`;
+      document.getElementById("livesPill").textContent = `Vidas: ${state.lives}`;
+      document.getElementById("duePill").textContent = `Repaso SRS: ${dueCount()}`;
+      document.getElementById("lessonMeta").textContent = `${lesson.day} · ${lesson.title}`;
+      document.getElementById("targetEn").textContent = item.en;
+      document.getElementById("hintEs").textContent = item.es;
+      document.getElementById("progBar").style.width = `${((state.lessonIdx + 1) / LESSONS.length) * 100}%`;
+
+      const ans = document.getElementById("answerBox");
+      ans.innerHTML = "";
+      selected.forEach((c, i) => {
+        const ch = document.createElement("span");
+        ch.className = "chip";
+        ch.textContent = c;
+        ch.onclick = () => { selected.splice(i, 1); render(); };
+        ans.appendChild(ch);
+      });
+
+      const bank = document.getElementById("bank");
+      bank.innerHTML = "";
+      item.chunks.forEach(c => {
+        const ch = document.createElement("span");
+        ch.className = "chip";
+        ch.textContent = c;
+        ch.onclick = () => { selected.push(c); render(); };
+        bank.appendChild(ch);
+      });
+
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextBtn").style.display = "none";
+      save();
+    }
+
+    function showFeedback(ok, msg) {
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback " + (ok ? "ok" : "bad");
+      fb.textContent = msg;
+      document.getElementById("nextBtn").style.display = "inline-block";
+    }
+
+    document.getElementById("playNormal").onclick = () => speak(document.getElementById("targetEn").textContent, 1.0);
+    document.getElementById("playSlow").onclick = () => speak(document.getElementById("targetEn").textContent, 0.78);
+    document.getElementById("clearBtn").onclick = () => { selected = []; render(); };
+
+    document.getElementById("checkBtn").onclick = () => {
+      const lesson = LESSONS[state.lessonIdx];
+      const item = lesson.items[state.itemIdx % lesson.items.length];
+      const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+      const ok = norm(selected.join(" ")) === norm(item.en);
+      updateSrs(itemKey(state.lessonIdx, state.itemIdx), ok);
+      if (ok) {
+        state.xp += 20;
+        showFeedback(true, "¡Bloque automatizado! +20 XP. Ahora dilo en voz alta sin mirar.");
+      } else {
+        state.lives = Math.max(1, state.lives - 1);
+        showFeedback(false, `Casi. Objetivo: "${item.en}". Repite con Shadowing lento.`);
+      }
+      save();
+      document.getElementById("xpPill").textContent = `XP: ${state.xp}`;
+      document.getElementById("livesPill").textContent = `Vidas: ${state.lives}`;
+    };
+
+    document.getElementById("selfPassBtn").onclick = () => {
+      updateSrs(itemKey(state.lessonIdx, state.itemIdx), true);
+      state.xp += 15;
+      showFeedback(true, "Fluidez registrada (+15 XP). La velocidad manda.");
+      save();
+      document.getElementById("xpPill").textContent = `XP: ${state.xp}`;
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      const lesson = LESSONS[state.lessonIdx];
+      if (state.itemIdx + 1 < lesson.items.length) {
+        state.itemIdx++;
+      } else {
+        state.done[lesson.id] = true;
+        state.lessonIdx = Math.min(LESSONS.length - 1, state.lessonIdx + 1);
+        state.itemIdx = 0;
+      }
+      selected = [];
+      render();
+    };
+
+    document.getElementById("micBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        document.getElementById("micStatus").textContent = "Micrófono API no disponible aquí: usa 'Shadowing lento' y 'Lo dije fluido en voz alta'.";
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "en-US";
+      document.getElementById("micStatus").textContent = "Escuchando... habla corrido.";
+      rec.onresult = e => {
+        const heard = e.results[0][0].transcript;
+        document.getElementById("micStatus").textContent = `Detectado: "${heard}"`;
+      };
+      rec.onerror = () => {
+        document.getElementById("micStatus").textContent = "No se pudo capturar audio (revisa permisos HTTPS/micrófono).";
+      };
+      rec.start();
+    };
+
+    render();
+  </script>
+</body>
+</html>

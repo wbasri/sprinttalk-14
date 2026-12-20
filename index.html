@@ -2,296 +2,414 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SprintTalk 14 — Inglés Intensivo Oral</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SprintTalk 14 PRO — Inglés Intensivo</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
-      --accent: #22c55e; --accent2: #38bdf8; --warn: #f59e0b; --err: #ef4444;
+      --bg: #0b1120; --card: #111827; --card2: #1f2937; --ink: #f8fafc; --muted: #94a3b8;
+      --ok: #22c55e; --ok-dark: #15803d; --blue: #38bdf8; --warn: #f59e0b; --err: #ef4444;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
-    .app { max-width: 780px; margin: 0 auto; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 12px; }
+    .app { max-width: 680px; margin: 0 auto; padding-bottom: 40px; }
     .topbar {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      background: var(--card); padding: 12px 16px; border-radius: 14px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: var(--card); padding: 10px; border-radius: 16px; margin-bottom: 12px; border: 1px solid #1e293b;
     }
-    .pill { background: #0f172a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
-    .path { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat { text-align: center; background: var(--bg); padding: 6px 4px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+    .stat span { display: block; font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .path-wrap { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
     .node {
-      background: var(--card); border: 2px solid #334155; border-radius: 14px; padding: 12px;
-      cursor: pointer; text-align: left; color: var(--ink);
+      min-width: 112px; flex-shrink: 0; background: var(--card); border: 2px solid #334155;
+      border-radius: 14px; padding: 10px; color: var(--ink); text-align: left; cursor: pointer;
     }
-    .node.active { border-color: var(--accent2); }
-    .node.done { border-color: var(--accent); }
-    .node small { color: var(--muted); display: block; margin-top: 4px; }
-    .stage { background: var(--card); border-radius: 16px; padding: 20px; }
-    .progress { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
-    .progress > div { height: 100%; background: var(--accent); transition: width .25s; }
-    .prompt-en { font-size: 24px; font-weight: 800; margin: 8px 0; }
-    .prompt-es { color: var(--muted); margin-bottom: 14px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .node.active { border-color: var(--blue); background: #0f2537; }
+    .node.done { border-color: var(--ok); }
+    .node small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 16px; border: 1px solid #1e293b;
+      box-shadow: 0 10px 25px rgba(0,0,0,.35);
+    }
+    .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .bar { flex: 1; height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .bar > div { height: 100%; background: var(--ok); transition: width .25s; }
+    .timer { font-weight: 900; font-size: 14px; color: var(--warn); min-width: 38px; text-align: right; }
+    .timer.danger { color: var(--err); }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 10px;
+      border-radius: 99px; background: #1e293b; color: var(--blue); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .prompt-main { font-size: 21px; font-weight: 800; line-height: 1.3; margin: 4px 0 8px; }
+    .prompt-sub { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+    .audio-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     button {
-      border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer;
-      background: #334155; color: var(--ink);
+      border: 0; border-radius: 12px; padding: 12px 10px; font-weight: 800; font-size: 14px;
+      cursor: pointer; background: var(--card2); color: var(--ink);
     }
-    button.primary { background: var(--accent); color: #052e16; }
-    button.info { background: var(--accent2); color: #082f49; }
-    .bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    .chip { background: #0f172a; border: 1px solid #475569; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+    button:active { transform: scale(.97); }
+    button.primary { background: var(--ok); color: #052e16; box-shadow: 0 4px 0 var(--ok-dark); width: 100%; padding: 14px; font-size: 16px; }
+    button.blue { background: var(--blue); color: #082f49; }
+    button.ghost { background: #1e293b; color: var(--muted); }
     .answer-box {
-      min-height: 52px; background: #0f172a; border-radius: 12px; padding: 10px 12px;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+      min-height: 58px; background: var(--bg); border: 2px dashed #334155; border-radius: 14px;
+      padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;
     }
-    .feedback { padding: 12px; border-radius: 12px; margin-top: 12px; font-weight: 600; display: none; }
-    .feedback.ok { display: block; background: rgba(34,197,94,.18); border: 1px solid var(--accent); }
-    .feedback.bad { display: block; background: rgba(239,68,68,.18); border: 1px solid var(--err); }
-    .mic-out { font-size: 14px; color: var(--accent2); margin-top: 6px; }
+    .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      background: var(--card2); border: 1px solid #475569; padding: 9px 12px;
+      border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .chip.used { opacity: .3; pointer-events: none; }
+    textarea {
+      width: 100%; min-height: 68px; background: var(--bg); color: var(--ink);
+      border: 2px solid #334155; border-radius: 12px; padding: 12px; font-size: 16px; margin-bottom: 12px;
+    }
+    .mic-status { font-size: 13px; color: var(--blue); margin-bottom: 10px; min-height: 18px; }
+    .feedback { margin-top: 12px; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 700; display: none; }
+    .feedback.ok { display: block; background: rgba(34,197,94,.16); border: 1px solid var(--ok); color: #86efac; }
+    .feedback.bad { display: block; background: rgba(239,68,68,.16); border: 1px solid var(--err); color: #fca5a5; }
+    .mode-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+    .toggle { background: #1e293b; padding: 4px 10px; border-radius: 99px; color: var(--ink); font-weight: 700; font-size: 12px; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
-      <div><strong>SprintTalk 14</strong> · Modo Intensivo</div>
-      <div class="pill" id="xpPill">XP: 0</div>
-      <div class="pill" id="streakPill">Racha: 1d</div>
-      <div class="pill" id="livesPill">Vidas: 5</div>
-      <div class="pill" id="duePill">Repaso SRS: 0</div>
+      <div class="stat"><span>XP</span><div id="xpVal">0</div></div>
+      <div class="stat"><span>Combo</span><div id="comboVal">x1</div></div>
+      <div class="stat"><span>Vidas</span><div id="livesVal">5</div></div>
+      <div class="stat"><span>Progreso</span><div id="dayVal">1/14</div></div>
     </div>
 
-    <div class="path" id="path"></div>
+    <div class="path-wrap" id="path"></div>
 
-    <div class="stage">
-      <div class="progress"><div id="progBar" style="width:0%"></div></div>
-      <div id="lessonMeta" style="color:var(--muted);font-size:13px;"></div>
-      <div class="prompt-en" id="targetEn"></div>
-      <div class="prompt-es" id="hintEs"></div>
-
-      <div class="row">
-        <button class="info" id="playNormal">Escuchar (1.0x)</button>
-        <button id="playSlow">Shadowing lento (0.78x)</button>
-        <button id="micBtn">Hablar (Micrófono)</button>
-        <button id="clearBtn">Limpiar</button>
+    <div class="card">
+      <div class="mode-bar">
+        <span id="lessonLabel">Día 1 · 1/5</span>
+        <button class="toggle" id="timerToggle">⏱ Timer: ON</button>
       </div>
-      <div class="mic-out" id="micStatus">Listo para shadowing o armado de bloques.</div>
-
-      <div class="answer-box" id="answerBox"></div>
-      <div class="bank" id="bank"></div>
-
-      <div class="row">
-        <button class="primary" id="checkBtn">Comprobar</button>
-        <button id="selfPassBtn">Lo dije fluido en voz alta (+15 XP)</button>
-        <button id="nextBtn" style="display:none;">Siguiente</button>
+      <div class="prog-row">
+        <div class="bar"><div id="progBar" style="width:0%"></div></div>
+        <div class="timer" id="timerEl">15s</div>
       </div>
 
+      <div class="badge" id="typeBadge">BLOQUES</div>
+      <div class="prompt-main" id="promptMain"></div>
+      <div class="prompt-sub" id="promptSub"></div>
+
+      <div class="audio-row">
+        <button class="blue" id="play1">▶ 1.0x</button>
+        <button id="playSlow">🐢 0.75x</button>
+        <button id="micBtn">🎤 Hablar</button>
+      </div>
+      <div class="mic-status" id="micStatus"></div>
+
+      <div id="chunkArea">
+        <div class="answer-box" id="answerBox"></div>
+        <div class="bank" id="bank"></div>
+      </div>
+
+      <div id="typeArea" style="display:none;">
+        <textarea id="typedInput" placeholder="Escribe o dicta en inglés sin traducir literal..."></textarea>
+      </div>
+
+      <button class="primary" id="checkBtn">COMPROBAR</button>
+      <button class="primary" id="nextBtn" style="display:none; margin-top:8px; background:var(--blue); color:#082f49; box-shadow:none;">SIGUIENTE DESAFÍO →</button>
       <div class="feedback" id="feedback"></div>
     </div>
   </div>
 
   <script>
-    const LESSONS = [
-      { id: "d1", day: "Día 1", title: "Motores: Want / Need", items: [
-        { en: "I need to check this right now", es: "Necesito revisar esto ahora mismo", chunks: ["I need to", "check this", "right now", "yesterday"] },
-        { en: "I want to keep it simple", es: "Quiero mantenerlo simple", chunks: ["I want to", "keep it", "simple", "tomorrow"] }
+    // 14 días intensivos × 5 desafíos variados (70 ejercicios reales)
+    const COURSE = [
+      { day: 1, title: "Want / Need", ex: [
+        { t: "chunk", es: "Necesito resolver esto ahora mismo", en: "I need to fix this right now", d: ["yesterday", "maybe"] },
+        { t: "blind", es: "Escucha y arma lo que oyes", en: "I want to keep things simple", d: ["make", "hard"] },
+        { t: "chunk", es: "No necesito más excusas hoy", en: "I do not need more excuses today", d: ["want", "tomorrow"] },
+        { t: "type", es: "Traduce rápido: Necesito hablar más rápido", en: "I need to speak faster" },
+        { t: "chunk", es: "Quiero practicar diez minutos ahora", en: "I want to practice ten minutes now", d: ["hours", "later"] }
       ]},
-      { id: "d2", day: "Día 2", title: "Motores: Have / Go", items: [
-        { en: "I am going to start today", es: "Voy a empezar hoy", chunks: ["I am going to", "start today", "already", "finished"] },
-        { en: "I have to leave in five minutes", es: "Tengo que irme en cinco minutos", chunks: ["I have to", "leave in", "five minutes", "never"] }
+      { day: 2, title: "Have / Go", ex: [
+        { t: "chunk", es: "Tengo que salir en cinco minutos", en: "I have to leave in five minutes", d: ["stay", "hours"] },
+        { t: "blind", es: "Escucha y arma la frase", en: "I am going to start right now", d: ["stop", "yesterday"] },
+        { t: "chunk", es: "Voy a terminar esto antes de dormir", en: "I am going to finish this before bed", d: ["after", "never"] },
+        { t: "type", es: "Traduce rápido: Tengo que revisar mi teléfono", en: "I have to check my phone" },
+        { t: "chunk", es: "Tengo que hacer una pausa corta", en: "I have to take a short break", d: ["long", "call"] }
       ]},
-      { id: "d3", day: "Día 3", title: "Motores: Make / Get / Can", items: [
-        { en: "Can you give me a quick example", es: "¿Me puedes dar un ejemplo rápido?", chunks: ["Can you", "give me", "a quick example", "last week"] },
-        { en: "I can get that done today", es: "Puedo lograr que eso quede hoy", chunks: ["I can", "get that done", "today", "maybe"] }
+      { day: 3, title: "Get / Make / Do", ex: [
+        { t: "chunk", es: "Puedo tener esto listo para hoy", en: "I can get this done today", d: ["next week", "never"] },
+        { t: "blind", es: "Escucha y arma la frase", en: "Do not make it more complicated", d: ["easy", "always"] },
+        { t: "chunk", es: "Déjame hacer una prueba rápida", en: "Let me do a quick test", d: ["slow", "skip"] },
+        { t: "type", es: "Traduce rápido: ¿Me puedes dar un ejemplo?", en: "Can you give me an example" },
+        { t: "chunk", es: "Voy a tomar un café negro", en: "I am going to get black coffee", d: ["milk", "tea"] }
       ]},
-      { id: "d4", day: "Día 4", title: "Combo: Motor + Tiempo", items: [
-        { en: "I already did the warm up", es: "Ya hice el calentamiento", chunks: ["I already", "did the", "warm up", "will do"] }
+      { day: 4, title: "Pasado rápido", ex: [
+        { t: "chunk", es: "Ya lo intenté dos veces hoy", en: "I already tried it twice today", d: ["never", "once"] },
+        { t: "blind", es: "Escucha y arma lo que oyes", en: "It did not work the first time", d: ["always", "last"] },
+        { t: "chunk", es: "Ayer estudié durante veinte minutos", en: "Yesterday I studied for twenty minutes", d: ["tomorrow", "hours"] },
+        { t: "type", es: "Traduce rápido: Ya terminé el primer día", en: "I already finished the first day" },
+        { t: "chunk", es: "Se me olvidó mencionar ese detalle", en: "I forgot to mention that detail", d: ["remembered", "problem"] }
       ]},
-      { id: "d5", day: "Día 5", title: "Puentes: Actually / I mean", items: [
-        { en: "Actually what I mean is this", es: "En realidad lo que quiero decir es esto", chunks: ["Actually", "what I mean", "is this", "wait"] }
+      { day: 5, title: "Puentes (Sin pausas)", ex: [
+        { t: "chunk", es: "En realidad, lo que quiero decir es esto", en: "Actually what I mean is this", d: ["maybe", "never"] },
+        { t: "blind", es: "Escucha y arma la frase puente", en: "Let me think for a second", d: ["minute", "stop"] },
+        { t: "chunk", es: "Para ser honesto, aún me trabo", en: "To be honest I still get stuck", d: ["always", "never"] },
+        { t: "type", es: "Traduce rápido: Básicamente, necesito más práctica", en: "Basically I need more practice" },
+        { t: "chunk", es: "El punto es que estoy mejorando", en: "The point is that I am improving", d: ["leaving", "tired"] }
       ]},
-      { id: "d6", day: "Día 6", title: "Conectores: Because / So", items: [
-        { en: "I am practicing daily so I speak faster", es: "Practico a diario para hablar más rápido", chunks: ["I am practicing daily", "so I speak faster", "because", "although"] }
+      { day: 6, title: "Because / So / But", ex: [
+        { t: "chunk", es: "Practico diario para hablar sin miedo", en: "I practice daily so I speak without fear", d: ["because", "with"] },
+        { t: "blind", es: "Escucha y arma la idea", en: "It is hard but I will keep going", d: ["easy", "stop"] },
+        { t: "chunk", es: "Entiendo la idea pero respondo lento", en: "I get the idea but I answer slowly", d: ["fast", "never"] },
+        { t: "type", es: "Traduce rápido: Estoy cansado pero igual practico", en: "I am tired but I still practice" },
+        { t: "chunk", es: "No paré porque tengo prisa", en: "I did not stop because I am in a hurry", d: ["slow", "later"] }
       ]},
-      { id: "d7", day: "Día 7", title: "Encadenar 3 ideas", items: [
-        { en: "Let me see I missed that part", es: "A ver, me perdí esa parte", chunks: ["Let me see", "I missed", "that part", "anyway"] }
+      { day: 7, title: "Encadenar 3 ideas", ex: [
+        { t: "chunk", es: "A ver, me perdí la última parte", en: "Let me see I missed the last part", d: ["first", "found"] },
+        { t: "blind", es: "Escucha y arma la frase", en: "First listen then repeat out loud", d: ["quietly", "stop"] },
+        { t: "chunk", es: "Me equivoqué así que lo intento de nuevo", en: "I messed up so I try again", d: ["quit", "never"] },
+        { t: "type", es: "Traduce rápido: Dilo de nuevo pero más lento", en: "Say it again but slower" },
+        { t: "chunk", es: "Al final, hablar importa más que leer", en: "In the end speaking matters more than reading", d: ["less", "writing"] }
       ]},
-      { id: "d8", day: "Día 8", title: "Pedir aclaración", items: [
-        { en: "Could you say that a bit slower", es: "¿Podrías decir eso un poco más lento?", chunks: ["Could you", "say that", "a bit slower", "louder"] }
+      { day: 8, title: "Pedir aclaración", ex: [
+        { t: "chunk", es: "¿Podrías repetir eso un poco más lento?", en: "Could you repeat that a bit slower", d: ["faster", "louder"] },
+        { t: "blind", es: "Escucha y arma la pregunta", en: "What do you mean by that", d: ["who", "where"] },
+        { t: "chunk", es: "¿Cómo se dice esto en inglés natural?", en: "How do you say this in natural English", d: ["Spanish", "write"] },
+        { t: "type", es: "Traduce rápido: No entendí la última palabra", en: "I did not understand the last word" },
+        { t: "chunk", es: "¿Me puedes dar un segundo para pensar?", en: "Can you give me a second to think", d: ["hour", "leave"] }
       ]},
-      { id: "d9", day: "Día 9", title: "Confirmar comprensión", items: [
-        { en: "Does that make sense to you", es: "¿Eso tiene sentido para ti?", chunks: ["Does that", "make sense", "to you", "at all"] }
+      { day: 9, title: "Confirmar y reaccionar", ex: [
+        { t: "chunk", es: "¿Tiene sentido lo que acabo de decir?", en: "Does what I just said make sense", d: ["nothing", "later"] },
+        { t: "blind", es: "Escucha y arma la reacción", en: "That makes a lot of sense", d: ["no", "never"] },
+        { t: "chunk", es: "Déjame reformular eso en palabras simples", en: "Let me rephrase that in simple words", d: ["hard", "repeat"] },
+        { t: "type", es: "Traduce rápido: Estoy de acuerdo con esa idea", en: "I agree with that idea" },
+        { t: "chunk", es: "Es un buen punto, no lo había visto así", en: "Good point I did not see it that way", d: ["bad", "always"] }
       ]},
-      { id: "d10", day: "Día 10", title: "Reacción rápida", items: [
-        { en: "That sounds good let us do it", es: "Suena bien, hagámoslo", chunks: ["That sounds good", "let us do it", "no way", "later"] }
+      { day: 10, title: "Velocidad conversacional", ex: [
+        { t: "chunk", es: "Suena bien, hagámoslo de una vez", en: "Sounds good let us do it right away", d: ["later", "maybe"] },
+        { t: "blind", es: "Escucha y arma la frase", en: "I am not sure about that yet", d: ["always", "done"] },
+        { t: "chunk", es: "Depende de cuánto tiempo tengamos hoy", en: "It depends on how much time we have today", d: ["money", "yesterday"] },
+        { t: "type", es: "Traduce rápido: No te preocupes, pasa todo el tiempo", en: "Do not worry it happens all the time" },
+        { t: "chunk", es: "Avísame cuando estés listo para seguir", en: "Let me know when you are ready to go", d: ["sleep", "back"] }
       ]},
-      { id: "d11", day: "Día 11", title: "Narrar el día", items: [
-        { en: "Today I trained and practiced speaking", es: "Hoy entrené y practiqué hablar", chunks: ["Today", "I trained", "and practiced speaking", "yesterday"] }
+      { day: 11, title: "Narrar tu día", ex: [
+        { t: "chunk", es: "Hoy entrené y luego practiqué inglés", en: "Today I trained and then practiced English", d: ["slept", "before"] },
+        { t: "blind", es: "Escucha y arma la frase", en: "I stayed home and worked on my app", d: ["went out", "left"] },
+        { t: "chunk", es: "En la mañana no tuve mucho tiempo", en: "In the morning I did not have much time", d: ["night", "money"] },
+        { t: "type", es: "Traduce rápido: Ahora voy a descansar un poco", en: "Now I am going to rest a bit" },
+        { t: "chunk", es: "Mañana quiero hablar aún más fluido", en: "Tomorrow I want to speak even smoother", d: ["slower", "yesterday"] }
       ]},
-      { id: "d12", day: "Día 12", title: "Explicar un problema", items: [
-        { en: "It stopped working a minute ago", es: "Dejó de funcionar hace un minuto", chunks: ["It stopped working", "a minute ago", "next year", "always"] }
+      { day: 12, title: "Explicar problemas", ex: [
+        { t: "chunk", es: "Dejó de funcionar hace un minuto", en: "It stopped working a minute ago", d: ["started", "tomorrow"] },
+        { t: "blind", es: "Escucha y arma la frase", en: "I tried to open it but got an error", d: ["closed", "fixed"] },
+        { t: "chunk", es: "El problema es que no guarda cambios", en: "The problem is that it does not save changes", d: ["always", "loads"] },
+        { t: "type", es: "Traduce rápido: Voy a probar una solución distinta", en: "I am going to try a different fix" },
+        { t: "chunk", es: "Al fin funcionó como yo esperaba", en: "It finally worked the way I expected", d: ["never", "failed"] }
       ]},
-      { id: "d13", day: "Día 13", title: "Opinión sin pausa", items: [
-        { en: "In my view speed comes first", es: "A mi parecer, la velocidad va primero", chunks: ["In my view", "speed comes first", "never mind", "maybe"] }
+      { day: 13, title: "Opinión sin pausa", ex: [
+        { t: "chunk", es: "En mi opinión, la velocidad va primero", en: "In my view speed comes first", d: ["last", "never"] },
+        { t: "blind", es: "Escucha y arma la opinión", en: "You learn faster when you speak out loud", d: ["slower", "read"] },
+        { t: "chunk", es: "No importa cometer errores al empezar", en: "It does not matter to make mistakes at first", d: ["stop", "perfect"] },
+        { t: "type", es: "Traduce rápido: Prefiero practicar cosas reales", en: "I prefer to practice real things" },
+        { t: "chunk", es: "Si no te desafía, no te hace crecer", en: "If it does not challenge you it does not grow you", d: ["easy", "stop"] }
       ]},
-      { id: "d14", day: "Día 14", title: "Boss Sprint 2 min", items: [
-        { en: "I understand the point so let us move on", es: "Entiendo el punto, así que avancemos", chunks: ["I understand the point", "so let us move on", "go back", "stop"] }
+      { day: 14, title: "Boss Sprint Final", ex: [
+        { t: "chunk", es: "Puedo expresar mis ideas sin quedarme mudo", en: "I can express my ideas without going blank", d: ["quiet", "never"] },
+        { t: "blind", es: "Escucha y arma el reto final", en: "I understand the point so let us move on", d: ["stay", "back"] },
+        { t: "chunk", es: "Si olvido una palabra uso un puente", en: "If I forget a word I use a bridge", d: ["stop", "guess"] },
+        { t: "type", es: "Traduce rápido: Ahora hablo con más confianza", en: "Now I speak with more confidence" },
+        { t: "chunk", es: "Este es solo el comienzo de mi fluidez", en: "This is just the start of my fluency", d: ["end", "problem"] }
       ]}
     ];
 
-    const STORAGE_KEY = "sprinttalk14_state_v1";
-    const defaultState = {
-      xp: 0, streak: 1, lives: 5, lessonIdx: 0, itemIdx: 0, done: {},
-      srs: {} // itemKey -> { intervalDays, dueTs, lapses }
-    };
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    const KEY = "sprinttalk14_pro_v1";
+    let state = JSON.parse(localStorage.getItem(KEY) || "null") || { xp: 0, lives: 5, dayIdx: 0, exIdx: 0, done: {}, combo: 1, timerOn: true };
     let selected = [];
+    let currentTokens = [];
+    let timerId = null;
+    let timeLeft = 15;
+    let answered = false;
 
-    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const itemKey = (l, i) => `${LESSONS[l].id}_${i}`;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
 
     function speak(text, rate = 1.0) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.rate = rate;
+      u.lang = "en-US"; u.rate = rate;
       window.speechSynthesis.speak(u);
     }
 
-    function updateSrs(key, ok) {
-      const cur = state.srs[key] || { intervalDays: 1, lapses: 0 };
-      const nextDays = ok ? Math.min(14, Math.round(cur.intervalDays * 2 + 1)) : 1;
-      state.srs[key] = {
-        intervalDays: nextDays,
-        lapses: ok ? cur.lapses : cur.lapses + 1,
-        dueTs: Date.now() + nextDays * 86400000
-      };
-    }
-
-    function dueCount() {
-      const now = Date.now();
-      return Object.values(state.srs).filter(v => v.dueTs <= now).length;
+    function stopTimer() { clearInterval(timerId); timerId = null; }
+    function startTimer() {
+      stopTimer();
+      const el = document.getElementById("timerEl");
+      if (!state.timerOn || answered) { el.textContent = "∞"; el.className = "timer"; return; }
+      timeLeft = 15;
+      el.textContent = timeLeft + "s"; el.className = "timer";
+      timerId = setInterval(() => {
+        timeLeft--;
+        el.textContent = timeLeft + "s";
+        if (timeLeft <= 5) el.className = "timer danger";
+        if (timeLeft <= 0) { stopTimer(); finish(false, "⏰ ¡Se acabó el tiempo! Habla más rápido y usa 'Escuchar'."); }
+      }, 1000);
     }
 
     function renderPath() {
-      const el = document.getElementById("path");
-      el.innerHTML = "";
-      LESSONS.forEach((l, idx) => {
+      const p = document.getElementById("path");
+      p.innerHTML = "";
+      COURSE.forEach((d, idx) => {
         const b = document.createElement("button");
-        b.className = "node" + (idx === state.lessonIdx ? " active" : "") + (state.done[l.id] ? " done" : "");
-        b.innerHTML = `<strong>${l.day}</strong><small>${l.title}</small>`;
-        b.onclick = () => { state.lessonIdx = idx; state.itemIdx = 0; selected = []; render(); };
-        el.appendChild(b);
+        b.className = "node" + (idx === state.dayIdx ? " active" : "") + (state.done[d.day] ? " done" : "");
+        b.innerHTML = `<strong>Día ${d.day}</strong><small>${d.title}</small>`;
+        b.onclick = () => { state.dayIdx = idx; state.exIdx = 0; loadExercise(); };
+        p.appendChild(b);
       });
     }
 
-    function render() {
-      renderPath();
-      const lesson = LESSONS[state.lessonIdx];
-      const item = lesson.items[state.itemIdx % lesson.items.length];
-      document.getElementById("xpPill").textContent = `XP: ${state.xp}`;
-      document.getElementById("streakPill").textContent = `Racha: ${state.streak}d`;
-      document.getElementById("livesPill").textContent = `Vidas: ${state.lives}`;
-      document.getElementById("duePill").textContent = `Repaso SRS: ${dueCount()}`;
-      document.getElementById("lessonMeta").textContent = `${lesson.day} · ${lesson.title}`;
-      document.getElementById("targetEn").textContent = item.en;
-      document.getElementById("hintEs").textContent = item.es;
-      document.getElementById("progBar").style.width = `${((state.lessonIdx + 1) / LESSONS.length) * 100}%`;
-
-      const ans = document.getElementById("answerBox");
-      ans.innerHTML = "";
-      selected.forEach((c, i) => {
-        const ch = document.createElement("span");
-        ch.className = "chip";
-        ch.textContent = c;
-        ch.onclick = () => { selected.splice(i, 1); render(); };
-        ans.appendChild(ch);
-      });
-
-      const bank = document.getElementById("bank");
-      bank.innerHTML = "";
-      item.chunks.forEach(c => {
-        const ch = document.createElement("span");
-        ch.className = "chip";
-        ch.textContent = c;
-        ch.onclick = () => { selected.push(c); render(); };
-        bank.appendChild(ch);
-      });
-
+    function loadExercise() {
+      answered = false;
+      selected = [];
+      const day = COURSE[state.dayIdx];
+      const ex = day.ex[state.exIdx];
+      document.getElementById("xpVal").textContent = state.xp;
+      document.getElementById("comboVal").textContent = "x" + state.combo;
+      document.getElementById("livesVal").textContent = state.lives;
+      document.getElementById("dayVal").textContent = `${state.dayIdx + 1}/14`;
+      document.getElementById("lessonLabel").textContent = `Día ${day.day}: ${day.title} · Reto ${state.exIdx + 1}/${day.ex.length}`;
+      document.getElementById("progBar").style.width = `${((state.exIdx) / day.ex.length) * 100}%`;
+      document.getElementById("timerToggle").textContent = state.timerOn ? "⏱ Timer: ON" : "⏱ Timer: OFF";
+      document.getElementById("micStatus").textContent = "";
       document.getElementById("feedback").className = "feedback";
+      document.getElementById("checkBtn").style.display = "block";
       document.getElementById("nextBtn").style.display = "none";
+
+      const badge = document.getElementById("typeBadge");
+      const pMain = document.getElementById("promptMain");
+      const pSub = document.getElementById("promptSub");
+      const chunkArea = document.getElementById("chunkArea");
+      const typeArea = document.getElementById("typeArea");
+
+      if (ex.t === "chunk") {
+        badge.textContent = "ARMAR BLOQUES + DISTRACTORES";
+        pMain.textContent = ex.es;
+        pSub.textContent = "Toca las palabras en orden (cuidado con las trampas).";
+        chunkArea.style.display = "block"; typeArea.style.display = "none";
+        currentTokens = shuffle([...ex.en.split(" "), ...(ex.d || [])]);
+        renderTokens();
+      } else if (ex.t === "blind") {
+        badge.textContent = "OÍDO A CIEGAS (SHADOWING)";
+        pMain.textContent = "🔊 Escucha el audio y ármalo";
+        pSub.textContent = "Sin leer el inglés. Pulsa 1.0x o 0.75x.";
+        chunkArea.style.display = "block"; typeArea.style.display = "none";
+        currentTokens = shuffle([...ex.en.split(" "), ...(ex.d || [])]);
+        renderTokens();
+        speak(ex.en, 0.95);
+      } else {
+        badge.textContent = "TRADUCCIÓN RÁPIDA (SIN AYUDA)";
+        pMain.textContent = ex.es;
+        pSub.textContent = "Escríbela o díctala con el botón 🎤 Hablar.";
+        chunkArea.style.display = "none"; typeArea.style.display = "block";
+        document.getElementById("typedInput").value = "";
+      }
+      renderPath();
+      startTimer();
       save();
     }
 
-    function showFeedback(ok, msg) {
-      const fb = document.getElementById("feedback");
-      fb.className = "feedback " + (ok ? "ok" : "bad");
-      fb.textContent = msg;
-      document.getElementById("nextBtn").style.display = "inline-block";
+    function renderTokens() {
+      const box = document.getElementById("answerBox");
+      const bank = document.getElementById("bank");
+      box.innerHTML = ""; bank.innerHTML = "";
+      selected.forEach((tok, idx) => {
+        const c = document.createElement("span");
+        c.className = "chip"; c.textContent = tok.word;
+        c.onclick = () => { selected.splice(idx, 1); renderTokens(); };
+        box.appendChild(c);
+      });
+      currentTokens.forEach((w, i) => {
+        const used = selected.some(s => s.i === i);
+        const c = document.createElement("span");
+        c.className = "chip" + (used ? " used" : "");
+        c.textContent = w;
+        c.onclick = () => { selected.push({ word: w, i }); renderTokens(); };
+        bank.appendChild(c);
+      });
     }
 
-    document.getElementById("playNormal").onclick = () => speak(document.getElementById("targetEn").textContent, 1.0);
-    document.getElementById("playSlow").onclick = () => speak(document.getElementById("targetEn").textContent, 0.78);
-    document.getElementById("clearBtn").onclick = () => { selected = []; render(); };
+    function finish(ok, msg) {
+      if (answered) return;
+      answered = true;
+      stopTimer();
+      const ex = COURSE[state.dayIdx].ex[state.exIdx];
+      const fb = document.getElementById("feedback");
+      if (ok) {
+        const gain = 15 * state.combo;
+        state.xp += gain;
+        state.combo = Math.min(3, state.combo + 1);
+        fb.className = "feedback ok";
+        fb.textContent = `${msg} (+${gain} XP)`;
+        speak(ex.en, 1.0);
+      } else {
+        state.combo = 1;
+        state.lives = state.lives > 1 ? state.lives - 1 : 5;
+        fb.className = "feedback bad";
+        fb.textContent = `${msg} Correcta: "${ex.en}"`;
+      }
+      document.getElementById("xpVal").textContent = state.xp;
+      document.getElementById("comboVal").textContent = "x" + state.combo;
+      document.getElementById("livesVal").textContent = state.lives;
+      document.getElementById("checkBtn").style.display = "none";
+      document.getElementById("nextBtn").style.display = "block";
+      save();
+    }
 
     document.getElementById("checkBtn").onclick = () => {
-      const lesson = LESSONS[state.lessonIdx];
-      const item = lesson.items[state.itemIdx % lesson.items.length];
-      const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
-      const ok = norm(selected.join(" ")) === norm(item.en);
-      updateSrs(itemKey(state.lessonIdx, state.itemIdx), ok);
-      if (ok) {
-        state.xp += 20;
-        showFeedback(true, "¡Bloque automatizado! +20 XP. Ahora dilo en voz alta sin mirar.");
-      } else {
-        state.lives = Math.max(1, state.lives - 1);
-        showFeedback(false, `Casi. Objetivo: "${item.en}". Repite con Shadowing lento.`);
-      }
-      save();
-      document.getElementById("xpPill").textContent = `XP: ${state.xp}`;
-      document.getElementById("livesPill").textContent = `Vidas: ${state.lives}`;
-    };
-
-    document.getElementById("selfPassBtn").onclick = () => {
-      updateSrs(itemKey(state.lessonIdx, state.itemIdx), true);
-      state.xp += 15;
-      showFeedback(true, "Fluidez registrada (+15 XP). La velocidad manda.");
-      save();
-      document.getElementById("xpPill").textContent = `XP: ${state.xp}`;
+      const ex = COURSE[state.dayIdx].ex[state.exIdx];
+      const userAns = ex.t === "type"
+        ? document.getElementById("typedInput").value
+        : selected.map(s => s.word).join(" ");
+      if (!userAns.trim()) return;
+      const ok = norm(userAns) === norm(ex.en);
+      finish(ok, ok ? "¡Exacto! Repítela en voz alta ahora." : "Casi.");
     };
 
     document.getElementById("nextBtn").onclick = () => {
-      const lesson = LESSONS[state.lessonIdx];
-      if (state.itemIdx + 1 < lesson.items.length) {
-        state.itemIdx++;
+      const day = COURSE[state.dayIdx];
+      if (state.exIdx + 1 < day.ex.length) {
+        state.exIdx++;
       } else {
-        state.done[lesson.id] = true;
-        state.lessonIdx = Math.min(LESSONS.length - 1, state.lessonIdx + 1);
-        state.itemIdx = 0;
+        state.done[day.day] = true;
+        state.dayIdx = Math.min(COURSE.length - 1, state.dayIdx + 1);
+        state.exIdx = 0;
       }
-      selected = [];
-      render();
+      loadExercise();
     };
+
+    document.getElementById("play1").onclick = () => speak(COURSE[state.dayIdx].ex[state.exIdx].en, 1.0);
+    document.getElementById("playSlow").onclick = () => speak(COURSE[state.dayIdx].ex[state.exIdx].en, 0.75);
+    document.getElementById("timerToggle").onclick = () => { state.timerOn = !state.timerOn; document.getElementById("timerToggle").textContent = state.timerOn ? "⏱ Timer: ON" : "⏱ Timer: OFF"; startTimer(); save(); };
 
     document.getElementById("micBtn").onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        document.getElementById("micStatus").textContent = "Micrófono API no disponible aquí: usa 'Shadowing lento' y 'Lo dije fluido en voz alta'.";
-        return;
-      }
-      const rec = new SR();
-      rec.lang = "en-US";
-      document.getElementById("micStatus").textContent = "Escuchando... habla corrido.";
+      const st = document.getElementById("micStatus");
+      if (!SR) { st.textContent = "Este navegador no soporta dictado; usa 1.0x/0.75x y repite en voz alta."; return; }
+      const rec = new SR(); rec.lang = "en-US";
+      st.textContent = "Escuchando en inglés...";
       rec.onresult = e => {
         const heard = e.results[0][0].transcript;
-        document.getElementById("micStatus").textContent = `Detectado: "${heard}"`;
+        st.textContent = `Oí: "${heard}"`;
+        const ex = COURSE[state.dayIdx].ex[state.exIdx];
+        if (ex.t === "type") document.getElementById("typedInput").value = heard;
+        if (norm(heard) === norm(ex.en)) finish(true, "🎤 ¡Pronunciación clavada!");
       };
-      rec.onerror = () => {
-        document.getElementById("micStatus").textContent = "No se pudo capturar audio (revisa permisos HTTPS/micrófono).";
-      };
+      rec.onerror = () => { st.textContent = "No se pudo usar el micrófono. Revisa el permiso en Chrome."; };
       rec.start();
     };
 
-    render();
+    loadExercise();
   </script>
 </body>
 </html>
